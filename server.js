@@ -1,0 +1,79 @@
+const express = require("express");
+
+const app = express();
+const PORT = 3000;
+
+// Parse JSON request body
+app.use(express.json());
+
+// Simple Middleware
+app.use((req, res, next) => {
+  console.log(`Request received: ${req.method} ${req.url}`);
+  next();
+});
+
+// Blog data
+let blogs = [];
+
+// Create Blog
+app.post("/api/blogs", (req, res) => {
+  const { title, description, author } = req.body;
+
+  if (!title || !description || !author) {
+    return res.status(400).json({
+      success: false,
+      message: "Title, description and author are required",
+      data: null,
+    });
+  }
+
+  const newBlog = {
+    id: blogs.length + 1,
+    title,
+    description,
+    author,
+  };
+
+  blogs.push(newBlog);
+
+  res.status(201).json({
+    success: true,
+    message: "Blog created successfully",
+    data: newBlog,
+  });
+});
+
+// Get All Blogs
+app.get("/api/blogs", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Blogs retrieved successfully",
+    data: blogs,
+  });
+});
+
+// Get Single Blog
+app.get("/api/blogs/:id", (req, res) => {
+  const id = parseInt(req.params.id);
+
+  const blog = blogs.find((blog) => blog.id === id);
+
+  if (!blog) {
+    return res.status(404).json({
+      success: false,
+      message: "Blog not found",
+      data: null,
+    });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Blog retrieved successfully",
+    data: blog,
+  });
+});
+
+// Start Server
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
+});
